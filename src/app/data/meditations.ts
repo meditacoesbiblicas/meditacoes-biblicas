@@ -15,6 +15,17 @@ export type Meditacao = {
 
 export const MEDITACOES: Meditacao[] = [
   {
+    id: "congregar",
+    data: "2026-12-26",
+    tema: "Estudo bíblico",
+    titulo: "🤝 Não Deixando a Nossa Congregação",
+    versoChave: "Hebreus 10:23-25",
+    resumo: "Estudo interativo: congregar é mais do que estar junto. Considerar o outro, estimular ao amor e às boas obras e admoestar uns aos outros.",
+    referencias: ["Hb 10:23-25", "Lc 24:13-36", "1 Co 11:17-33"],
+    url: "congregar/"
+  },
+
+  {
     id: "bem-aventurancas",
     data: "2026-11-02",
     tema: "Estudo bíblico",
