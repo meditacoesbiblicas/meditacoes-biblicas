@@ -44,6 +44,8 @@ BACKUP = os.path.join(PUBLICO, PASTA_BACKUP)
 NAO_COPIAR = {'CLAUDE.md', '.DS_Store'}
 
 NOINDEX = '<meta name="robots" content="noindex, nofollow">\n'
+# pedido do dono (26/12/2026): as páginas publicadas também ficam fora da busca. Só mudar para False quando ele pedir.
+ESCONDER_DA_BUSCA = True
 CSS_FAIXA = '''
 /* ---------- faixa de aviso (só existe nas cópias de rascunho e de backup) ---------- */
 .rascunho-faixa { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9999; padding: 7px 14px; background: #B3541E; color: #fff; text-align: center; font: 600 13px/1.3 var(--sans, system-ui); letter-spacing: .02em; box-shadow: 0 -2px 10px rgba(0, 0, 0, .25); }
@@ -68,7 +70,8 @@ def rascunhar(html, nome, tipo='rascunho', publicada=PASTA_PUBLICADA):
     """Publicada -> rascunho (ou backup)."""
     if 'rascunho-faixa' in html:
         return html
-    html = html.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + NOINDEX, 1)
+    if NOINDEX not in html:
+        html = html.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + NOINDEX, 1)
     html = re.sub(r'(<body[^>]*>\n)', lambda m: m.group(1) + faixa(nome, tipo, publicada), html, count=1)
     # contador de visitas desligado (visitas ao rascunho/backup não contam)
     html = re.sub(r'(<img src="https://meditacoesbiblicas\.goatcounter\.com/[^>]*>)', r'<!--PIXEL\1-->', html)
@@ -77,7 +80,8 @@ def rascunhar(html, nome, tipo='rascunho', publicada=PASTA_PUBLICADA):
 
 def desrascunhar(html):
     """Rascunho (ou backup) -> publicada (desfaz `rascunhar`)."""
-    html = html.replace(NOINDEX, '', 1)
+    if not ESCONDER_DA_BUSCA:
+        html = html.replace(NOINDEX, '', 1)
     html = re.sub(r'<div class="rascunho-faixa[^"]*">.*?</div>\n', '', html, count=1, flags=re.S)
     html = re.sub(r'<!--PIXEL(<img [^>]*>)-->', r'\1', html)
     return html
@@ -87,6 +91,8 @@ def gravar(pasta, nome, html, rascunho, publicada=PASTA_PUBLICADA):
     """Grava uma página gerada: na forma publicada ou na do rascunho."""
     if rascunho:
         html = rascunhar(html, nome, 'rascunho', publicada)
+    elif ESCONDER_DA_BUSCA and NOINDEX not in html:
+        html = html.replace('<meta charset="utf-8">\n', '<meta charset="utf-8">\n' + NOINDEX, 1)
     os.makedirs(pasta, exist_ok=True)
     with open(os.path.join(pasta, nome), 'w', encoding='utf-8') as f:
         f.write(html)
